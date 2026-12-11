@@ -1,0 +1,9 @@
+#!/bin/sh
+# Only this student's fork may receive pushes from this clone.
+case "$2" in
+  https://github.com/kingwooseok/my-fork-test1.git|git@github.com:kingwooseok/my-fork-test1.git)
+    exit 0 ;;
+  *)
+    echo "Push blocked: allowed repository is kingwooseok/my-fork-test1." >&2
+    exit 1 ;;
+esac

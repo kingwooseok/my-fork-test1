@@ -1,200 +1,67 @@
-# 🎮 테트리스 뼈대 코드 — 소프트웨어랩
+# 테트리스 — 소프트웨어랩 HW13
 
-> **바이브 코딩(Vibe Coding) 실습용 시작 코드입니다.**  
-> AI와 대화하며 `TODO` 부분을 채워 나가면 동작하는 테트리스 게임을 완성할 수 있습니다.
+[실습 저장소](https://github.com/kingwooseok/my-fork-test1)
 
----
+수업에서 제공한 [aikiho/fork-test1](https://github.com/aikiho/fork-test1)의 HTML/JavaScript 뼈대 코드를 포크하여 완성한 브라우저 테트리스입니다. 기존 보드 크기, 7종 블록, 색상, 기본 함수 이름을 유지하고 Codex와 함께 게임 로직과 추가 기능을 구현했습니다.
 
-## 📁 파일 구조
+## 실행
 
-```
-tetris-starter/
-└── index.html        ← 이 파일 하나로 게임 전체가 구성됩니다
-    ├── HTML  — 캔버스(Canvas) + 점수/레벨 UI
-    ├── CSS   — 게임 화면 스타일
-    └── JS    — 게임 로직 (TODO 9개 포함)
-```
+`index.html`을 브라우저에서 열면 바로 시작합니다. 별도 설치나 외부 라이브러리가 필요하지 않습니다. 로컬 서버를 사용할 때는 저장소 폴더에서 `python -m http.server 8000`을 실행하고 `http://localhost:8000`에 접속합니다.
 
-별도의 설치나 빌드 과정이 없습니다. `index.html`을 브라우저에서 열면 바로 실행됩니다.
+| 입력 | 동작 |
+| --- | --- |
+| ← / → | 좌우 이동 |
+| ↑ | 시계 방향 90도 회전 |
+| ↓ | 빠른 하강 |
+| C | 블록 보관 또는 교환 |
+| 새 게임 / 다시 시작 | 점수와 게임판 초기화 |
 
----
+## 구현한 기본 기능
 
-## ▶️ 실행 방법
+- 10 × 20 게임판, 7종 블록 생성, 자동 하강
+- 벽·바닥·쌓인 블록 충돌 검사 및 회전 충돌 시 회전 취소
+- 블록 고정, 여러 줄 동시 제거, 점수·레벨·라인 표시
+- 1/2/3/4줄 제거 시 100/300/500/800 × 현재 레벨 점수
+- 누적 10줄마다 레벨 증가, 하강 간격 1,000ms에서 최소 100ms까지 감소
+- 생성 위치가 막히면 게임 종료, 재시작 시 기존 애니메이션 취소
 
-1. `index.html` 파일을 더블클릭 (Chrome / Edge 권장)
-2. 화면에 어두운 격자 보드와 점수 패널이 나타나면 정상입니다.
-3. **현재 상태**: 뼈대 코드이므로 블록이 떨어지지 않습니다. TODO를 구현해야 동작합니다.
+## 추가 기능 3개
 
----
+1. **다음 블록 미리보기**: 다음 블록을 별도 Canvas에 표시하고 현재 블록이 고정되면 그대로 사용합니다.
+2. **홀드**: C키로 현재 블록을 보관하거나 교환합니다. 블록이 고정되기 전에는 한 번만 사용할 수 있으며, 꺼낸 블록은 원래 모양과 시작 위치로 돌아옵니다.
+3. **고스트 블록**: 현재 블록을 움직이지 않고 착지 위치를 계산하여 점선으로 표시합니다. 이동·회전·홀드 후 위치가 갱신됩니다.
 
-## 🗺️ 코드 구조 한눈에 보기
+## 검증
 
-### 이미 완성된 부분 ✅
+Node.js가 설치된 환경에서 다음 명령을 실행합니다.
 
-| 함수 / 변수 | 설명 |
-|---|---|
-| `COLS`, `ROWS`, `BLOCK_SIZE` | 게임판 크기 상수 |
-| `SHAPES` | 7가지 테트리스 블록 모양 정의 |
-| `COLORS` | 블록별 색상 정의 |
-| `drawBlock(x, y, color)` | 단일 블록 1개를 캔버스에 그리는 함수 |
-| `draw()` 일부 | 배경 지우기 + 격자 선 그리기 |
-| `updateUI()` | 점수·레벨·라인 수 화면 표시 |
-| `showGameOver()` | 게임 오버 오버레이 표시 |
-| `startGame()` | 변수 초기화 후 게임 시작 |
-
-### 구현해야 할 부분 🔲
-
-| 함수 | 핵심 역할 | 난이도 |
-|---|---|---|
-| `initBoard()` | 빈 2D 배열로 보드 초기화 | ⭐ |
-| `createPiece()` | 랜덤 블록 생성 및 초기 위치 설정 | ⭐⭐ |
-| `isCollision(piece, dx, dy)` | 벽·바닥·다른 블록 충돌 감지 | ⭐⭐⭐ |
-| `rotate(shape)` | 블록을 90도 시계방향 회전 | ⭐⭐⭐ |
-| `placePiece()` | 현재 블록을 보드에 고정 | ⭐⭐ |
-| `clearLines()` | 가득 찬 줄 제거 및 점수 계산 | ⭐⭐⭐ |
-| `draw()` 나머지 | 보드 블록·현재 블록 그리기 | ⭐⭐ |
-| 키보드 입력 처리 | 방향키로 이동·회전 | ⭐⭐ |
-| `gameLoop()` | 자동 하강 타이머 루프 | ⭐⭐⭐ |
-
----
-
-## 🧩 게임 핵심 데이터 구조
-
-### 보드 (`board`)
-
-```
-board[row][col]
-  null         ← 빈 칸
-  '#00f0f0'    ← 블록이 있는 칸 (색상 문자열)
-
-예시 (10×3 일부):
-  [null, null, '#f00000', '#f00000', null, ...]
-  [null, '#00f0f0', '#00f0f0', '#f00000', null, ...]
-  ['#a000f0', '#a000f0', '#a000f0', '#a000f0', '#f00000', ...]
+```sh
+node tests/game.test.cjs
 ```
 
-### 현재 블록 (`currentPiece`)
+실제 `index.html`의 스크립트를 불러와 충돌, 회전, 다중 줄 제거, 레벨 갱신, 홀드 제한, 고스트 위치, 게임 종료, 재시작 시 단일 애니메이션 루프 등 17개 항목을 검사합니다. 브라우저에서도 방향키·C키 조작, 블록 고정, 게임 종료와 다시 시작을 확인했습니다.
 
-```javascript
-{
-  shape: [[0,1,0],[1,1,1]],  // T 블록 모양 (2D 배열, 1=블록 있음)
-  color: '#a000f0',           // 블록 색상
-  x: 4,                       // 보드 기준 현재 열 위치
-  y: 0                        // 보드 기준 현재 행 위치
-}
+## 본인 포크 안에서 작업하기
+
+```sh
+git clone https://github.com/kingwooseok/my-fork-test1.git
+cd my-fork-test1
+git config remote.origin.pushurl https://github.com/kingwooseok/my-fork-test1.git
+git config remote.pushDefault origin
+git config push.default simple
+git config core.hooksPath .githooks
+git switch -c KimWooseok/tetris-vibe
 ```
 
-### 좌표 계산
+`origin`의 fetch/push 주소는 모두 본인 저장소입니다. `.githooks/pre-push`는 `kingwooseok/my-fork-test1` 이외 주소로의 push를 거부합니다. 새로 clone한 작업 폴더에서는 위 `core.hooksPath` 설정을 적용해야 합니다.
 
-블록의 각 칸이 실제로 보드에서 차지하는 위치:
+수정 후 작업 브랜치를 push하고 **kingwooseok/my-fork-test1의 main**을 대상으로 Pull Request를 생성하여 병합합니다. 교수님 원본 저장소에는 push하거나 PR을 만들지 않습니다.
 
+```sh
+git add index.html README.md tests .githooks
+git commit -m "Complete Tetris with next preview, hold and ghost piece"
+git push -u origin KimWooseok/tetris-vibe
+# GitHub에서 본인 포크 내부 PR을 main으로 병합
+git switch main
+git pull --ff-only origin main
 ```
-보드 X 좌표 = currentPiece.x + col
-보드 Y 좌표 = currentPiece.y + row
-```
-
----
-
-## 💡 바이브 코딩 가이드
-
-### 프롬프트 작성 양식
-
-```
-[역할] JavaScript 게임 개발 전문가
-
-[맥락] 다음은 테트리스 뼈대 코드입니다.
-(index.html 전체 내용 붙여넣기)
-
-[요청] _____ 함수를 구현해 주세요.
-
-[제약]
-- 기존 변수명(board, COLS, ROWS, currentPiece)을 변경하지 마세요.
-- TODO 주석이 있는 함수만 채워주세요.
-- 한국어 주석을 달아주세요.
-
-[출력] 구현된 함수 코드만 제시해 주세요.
-```
-
-### 권장 구현 순서
-
-> 한 번에 전부 요청하지 말고, 함수 하나씩 단계적으로 진행하세요!
-
-```
-1단계 (핵심 로직)
-  ① initBoard()      → 빈 보드 만들기
-  ② createPiece()    → 블록 생성
-  ③ isCollision()    → 충돌 감지  ← 가장 중요!
-  ④ rotate()         → 블록 회전
-  ⑤ placePiece()     → 블록 고정
-  ⑥ clearLines()     → 줄 제거
-
-2단계 (화면 & 조작)
-  ⑦ draw() 완성      → 블록 그리기
-  ⑧ keydown 처리     → 방향키 이동·회전
-  ⑨ gameLoop()       → 자동 하강 타이머
-
-3단계 (추가 기능, 선택)
-  - 다음 블록 미리보기
-  - 레벨 & 속도 증가
-  - 고스트 블록 (낙하 위치 미리 표시)
-  - 하드 드롭 (Space키로 즉시 낙하)
-```
-
-### 프롬프트 예시 — `isCollision` 구현 요청
-
-```
-[역할] JavaScript 게임 개발 전문가입니다.
-
-[맥락] 아래 테트리스 뼈대 코드에서 isCollision() 함수가 미구현입니다.
-board는 ROWS×COLS 2D 배열(null=빈칸, 색상문자열=블록),
-currentPiece는 { shape, color, x, y } 객체입니다.
-
-[요청] isCollision(piece, dx, dy) 함수를 구현해 주세요.
-piece를 (dx, dy)만큼 이동했을 때 충돌 여부(true/false)를 반환합니다.
-충돌 조건: ①왼쪽/오른쪽 벽  ②바닥  ③다른 블록
-
-[제약] 변수명(board, COLS, ROWS) 변경 금지. 한국어 주석 필수.
-[출력] isCollision 함수 코드만 제시.
-```
-
----
-
-## ⌨️ 완성 후 조작법
-
-| 키 | 동작 |
-|---|---|
-| `←` `→` | 블록 좌우 이동 |
-| `↑` | 블록 90도 회전 |
-| `↓` | 빠르게 하강 |
-
----
-
-## 📊 점수 계산 기준
-
-| 한 번에 제거한 줄 수 | 획득 점수 (× 현재 레벨) |
-|---|---|
-| 1줄 | 100점 |
-| 2줄 | 300점 |
-| 3줄 | 500점 |
-| 4줄 (테트리스!) | 800점 |
-
-- **레벨업**: 10줄 제거마다 레벨 1 증가
-- **속도**: 레벨이 오를수록 블록 하강 속도 증가 (최대 레벨 10에서 100ms/칸)
-
----
-
-## 🚀 실습 제출 방법
-
-1. `feature/tetris-vibe` 브랜치에서 바이브 코딩 완성
-2. 내 Fork 저장소의 `main` 브랜치로 병합 (Pull Request)
-3. 완성된 저장소 URL을 제출
-
-```
-제출 URL 예시: https://github.com/내계정/tetris-starter
-```
-
-> ⚠️ 교수자 원본 저장소(`prof-kiho/tetris-starter`)로 Pull Request를 보내지 마세요!
-
----
-
-*소프트웨어랩 12주차 · Fork & 바이브 코딩 실습*
